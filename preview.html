@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Farm2Direct Home — Live Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#2F6E45;
+    --green-light:#5EA867;
+    --cream:#FFF8EC;
+    --gold:#E3A63E;
+    --brown:#A87A4C;
+    --ink:#20301F;
+    --white:#FFFFFF;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--cream); color:var(--ink);
+    font-family:'Inter',sans-serif; line-height:1.5;
+  }
+  h1,h2,h3,.display{ font-family:'Fraunces',serif; }
+  a{ color:inherit; text-decoration:none; }
+  .banner{
+    background:#1c2e1c; color:#f2e9d8; font-size:12px; text-align:center;
+    padding:8px 16px;
+  }
+  .banner strong{ color:var(--gold); }
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,248,236,0.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(47,110,69,0.15);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+  }
+  .logo{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:20px; color:var(--green); }
+  .nav-links{ display:flex; align-items:center; gap:22px; font-size:14px; font-weight:500; }
+  .nav-links a:hover{ color:var(--green); }
+  .cart-btn{ position:relative; cursor:pointer; }
+  .cart-badge{
+    position:absolute; top:-8px; right:-12px; background:var(--gold); color:#fff;
+    font-size:10px; font-weight:700; border-radius:20px; padding:1px 6px;
+  }
+  .pill-btn{
+    background:var(--green); color:#fff; border:none; padding:9px 20px; border-radius:999px;
+    font-weight:600; font-size:13px; cursor:pointer; transition:.2s;
+  }
+  .pill-btn:hover{ background:var(--green-light); }
+  .pill-outline{
+    background:transparent; border:1.5px solid var(--green); color:var(--green);
+    padding:8px 18px; border-radius:999px; font-weight:600; font-size:13px; cursor:pointer; transition:.2s;
+  }
+  .pill-outline:hover{ background:var(--green); color:#fff; }
+
+  /* HERO */
+  .hero{
+    position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#2F6E45 0%, #5EA867 100%); color:#fff;
+  }
+  .hero-inner{
+    max-width:1180px; margin:0 auto; padding:70px 24px 30px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:50px; align-items:center; position:relative; z-index:2;
+  }
+  .hero h1{ font-size:44px; font-weight:700; line-height:1.1; margin:0 0 16px; }
+  .hero p{ font-size:17px; opacity:.92; max-width:460px; }
+  .hero-ctas{ display:flex; gap:14px; margin-top:28px; flex-wrap:wrap; }
+  .hero-ctas .white-btn{
+    background:#fff; color:var(--green); font-weight:700; padding:12px 26px; border-radius:999px; border:none; cursor:pointer;
+  }
+  .hero-ctas .ghost-btn{
+    background:transparent; color:#fff; border:2px solid rgba(255,255,255,0.8); font-weight:700;
+    padding:10px 24px; border-radius:999px; cursor:pointer;
+  }
+  .cloud{ position:absolute; opacity:.28; font-size:56px; animation:drift 45s linear infinite; }
+  .cloud.c2{ top:90px; font-size:38px; animation-duration:60s; animation-delay:-15s; opacity:.18; }
+  @keyframes drift{ from{ transform:translateX(-15%);} to{ transform:translateX(115%);} }
+  .float-row{ position:relative; z-index:2; display:flex; justify-content:space-evenly; font-size:44px; padding:6px 20px 30px; opacity:.95; }
+  .float-row span{ animation:float 4s ease-in-out infinite; display:inline-block; }
+  @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+
+  /* AVATAR CARD */
+  .avatar-card{
+    background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.3);
+    border-radius:24px; padding:26px; text-align:center; backdrop-filter:blur(6px);
+  }
+  .orb{
+    width:110px; height:110px; border-radius:50%; margin:0 auto 14px;
+    background:radial-gradient(circle at 35% 30%, #ffe9b0, var(--gold) 60%, var(--green) 130%);
+    display:flex; align-items:center; justify-content:center; font-size:44px;
+    box-shadow:0 0 0 6px rgba(255,255,255,0.15);
+    transition:transform .25s ease;
+  }
+  .orb.speaking{ animation:pulse 0.6s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+  .avatar-card .name{ font-weight:700; }
+  .avatar-card .sub{ font-size:13px; opacity:.85; margin:4px 0 14px; }
+
+  /* GENERIC SECTION */
+  section{ max-width:1180px; margin:0 auto; padding:56px 24px; }
+  .section-title{ text-align:center; font-size:28px; font-weight:700; margin-bottom:34px; }
+
+  .cat-grid, .prod-grid{ display:grid; gap:20px; }
+  .cat-grid{ grid-template-columns:repeat(4,1fr); }
+  .prod-grid{ grid-template-columns:repeat(4,1fr); }
+  @media(max-width:900px){ .cat-grid,.prod-grid{ grid-template-columns:repeat(2,1fr);} .hero-inner{ grid-template-columns:1fr; } }
+
+  .glass{
+    background:rgba(255,255,255,0.65); border:1px solid rgba(255,255,255,0.6);
+    box-shadow:0 6px 22px rgba(47,110,69,0.08); border-radius:var(--radius);
+  }
+  .cat-card{ padding:24px; text-align:center; cursor:pointer; transition:.2s; }
+  .cat-card:hover{ transform:translateY(-4px); }
+  .cat-card .emoji{ font-size:34px; margin-bottom:8px; }
+  .cat-card .count{ font-size:12px; color:#6b7a68; }
+
+  .prod-card{ overflow:hidden; cursor:pointer; transition:.2s; display:flex; flex-direction:column; }
+  .prod-card:hover{ transform:translateY(-6px); }
+  .prod-img{
+    height:150px; display:flex; align-items:center; justify-content:center; font-size:52px;
+    background:linear-gradient(160deg,#e8f3ea,#cfe6d4); position:relative;
+  }
+  .badge{ position:absolute; top:8px; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; color:#fff; }
+  .badge.off{ left:8px; background:var(--gold); }
+  .badge.org{ right:8px; background:var(--green); }
+  .prod-body{ padding:14px 16px; flex:1; display:flex; flex-direction:column; gap:2px; }
+  .prod-cat{ font-size:11px; color:var(--brown); font-weight:600; }
+  .prod-name{ font-weight:600; font-size:14.5px; }
+  .prod-price-row{ display:flex; align-items:baseline; gap:6px; margin-top:4px; }
+  .price{ color:var(--green); font-weight:700; }
+  .strike{ color:#9aa89a; font-size:12px; text-decoration:line-through; }
+  .unit{ color:#8a978a; font-size:11px; }
+  .add-btn{
+    margin-top:10px; background:var(--green); color:#fff; border:none; padding:8px; border-radius:10px;
+    font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .add-btn:hover{ background:var(--green-light); }
+
+  /* CART DRAWER */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,30,20,0.4); display:none; z-index:90;
+  }
+  .overlay.show{ display:block; }
+  .drawer{
+    position:fixed; top:0; right:-420px; width:400px; max-width:90vw; height:100%;
+    background:var(--cream); z-index:95; box-shadow:-10px 0 30px rgba(0,0,0,0.15);
+    transition:right .3s ease; display:flex; flex-direction:column;
+  }
+  .drawer.open{ right:0; }
+  .drawer-head{ padding:20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e3dcc8; }
+  .drawer-body{ padding:16px 20px; overflow-y:auto; flex:1; }
+  .cart-item{ display:flex; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid #eee2c9; }
+  .cart-item .emoji-box{ width:52px; height:52px; border-radius:10px; background:#e8f3ea; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .qty-ctrl{ display:flex; align-items:center; border:1px solid #ccc; border-radius:999px; overflow:hidden; margin-top:4px; }
+  .qty-ctrl button{ background:none; border:none; padding:4px 10px; cursor:pointer; }
+  .drawer-foot{ padding:18px 20px; border-top:1px solid #e3dcc8; }
+  .row-between{ display:flex; justify-content:space-between; font-size:14px; margin:4px 0; }
+
+  /* MODAL (product / login) */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,30,20,0.45); display:none;
+    align-items:flex-start; justify-content:center; z-index:100; overflow-y:auto; padding:40px 16px;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    background:#fff; border-radius:22px; max-width:900px; width:100%; padding:34px; position:relative;
+  }
+  .modal.small{ max-width:420px; }
+  .modal-close{ position:absolute; top:16px; right:18px; background:none; border:none; font-size:20px; cursor:pointer; color:#888; }
+  .pd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:34px; }
+  @media(max-width:700px){ .pd-grid{ grid-template-columns:1fr; } }
+  .pd-img{ height:280px; border-radius:16px; background:linear-gradient(160deg,#e8f3ea,#cfe6d4); display:flex; align-items:center; justify-content:center; font-size:100px; }
+  .stock-in{ color:#2F6E45; font-size:13px; font-weight:600; }
+  .stock-out{ color:#c0453f; font-size:13px; font-weight:600; }
+  .farmer-box{ background:var(--cream); border-radius:12px; padding:12px 16px; font-size:13px; margin:12px 0; }
+  .field-input{ width:100%; border:1px solid #d8d2bd; border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:10px; }
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:12px 22px; border-radius:999px; font-size:13.5px; z-index:200; opacity:0; transition:opacity .25s; pointer-events:none;
+  }
+  .toast.show{ opacity:1; }
+
+  footer{ background:var(--green); color:#eef7ee; margin-top:20px; }
+  .foot-inner{ max-width:1180px; margin:0 auto; padding:44px 24px; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:13.5px; }
+  @media(max-width:700px){ .foot-inner{ grid-template-columns:repeat(2,1fr);} }
+  .foot-inner h5{ margin:0 0 10px; font-size:14px; }
+  .foot-inner ul{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; opacity:.9; }
+  .foot-bottom{ text-align:center; font-size:12px; opacity:.75; padding:14px; border-top:1px solid rgba(255,255,255,0.15); }
+
+  .page{ display:none; }
+  .page.active{ display:block; }
+</style>
+</head>
+<body>
+
+<div class="banner">🔎 <strong>Preview mode</strong> — this page mirrors the real React app's design & flows using demo data. It isn't connected to the live Django API.</div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="showPage('home')">🌾 Farm2Direct Home</a>
+    <div class="nav-links">
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('products')">Products</a>
+      <a class="cart-btn" href="#" onclick="openDrawer()">🛒 Cart<span class="cart-badge" id="cartCount">0</span></a>
+      <span id="navAuth"></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <span class="cloud" style="top:24px;">☁️</span>
+    <span class="cloud c2">☁️</span>
+    <div class="hero-inner">
+      <div>
+        <h1>Fresh from Farms.<br>Direct to Your Home.</h1>
+        <p>India's premium organic dairy & farm products marketplace — connecting verified farmers directly with you.</p>
+        <div class="hero-ctas">
+          <button class="white-btn" onclick="showPage('products')">Shop Now</button>
+          <button class="ghost-btn" onclick="showPage('products')">Explore Dairy</button>
+        </div>
+      </div>
+      <div class="avatar-card">
+        <div class="orb" id="orb">🧑‍🌾</div>
+        <div class="name">FarmBot Guide</div>
+        <div class="sub" id="orbStatus">Tap below to hear our welcome message</div>
+        <button class="pill-btn" id="speakBtn" onclick="toggleSpeak()" style="background:#fff;color:var(--green);">🔊 Play Welcome Message</button>
+      </div>
+    </div>
+    <div class="float-row">
+      <span style="animation-delay:0s">🌳</span>
+      <span style="animation-delay:1s">🐄</span>
+      <span style="animation-delay:2s">🥛</span>
+      <span style="animation-delay:.5s">🥕</span>
+      <span style="animation-delay:1.5s">🌳</span>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="section-title">Shop by Category</h2>
+    <div class="cat-grid" id="catGrid"></div>
+  </section>
+
+  <section>
+    <h2 class="section-title">Featured Offers</h2>
+    <div class="prod-grid" id="featuredGrid"></div>
+  </section>
+</div>
+
+<!-- PRODUCTS PAGE -->
+<div class="page" id="page-products">
+  <section>
+    <h1 class="display" style="font-size:30px;">Our Products</h1>
+    <div style="display:flex; gap:14px; margin:20px 0 30px; flex-wrap:wrap;">
+      <input class="field-input" style="flex:1; min-width:200px; margin:0;" placeholder="Search products..." id="searchInput" oninput="renderProducts()">
+      <select class="field-input" style="width:220px; margin:0;" id="catFilter" onchange="renderProducts()">
+        <option value="">All Categories</option>
+      </select>
+    </div>
+    <div class="prod-grid" id="allProdGrid"></div>
+  </section>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page" id="page-checkout">
+  <section style="max-width:900px;">
+    <h1 class="display" style="font-size:28px;">Checkout</h1>
+    <div class="glass" style="padding:24px; margin-top:20px;">
+      <h3 style="margin-top:0;">Delivery Address</h3>
+      <input class="field-input" placeholder="Full Name" id="ckName">
+      <input class="field-input" placeholder="Phone Number" id="ckPhone">
+      <input class="field-input" placeholder="Address, City, State, Pincode" id="ckAddr">
+      <h3>Payment Method</h3>
+      <p style="font-size:12px; color:#c98a1f;">⚠️ Sandbox mode — no real transaction is processed.</p>
+      <label style="display:block; font-size:14px; margin-bottom:6px;"><input type="radio" name="pay" checked> Cash on Delivery</label>
+      <label style="display:block; font-size:14px; margin-bottom:6px;"><input type="radio" name="pay"> UPI (PhonePe / GPay / Paytm / BHIM)</label>
+      <label style="display:block; font-size:14px; margin-bottom:6px;"><input type="radio" name="pay"> Debit / Credit Card</label>
+      <label style="display:block; font-size:14px;"><input type="radio" name="pay"> Net Banking</label>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <input class="field-input" style="margin:0;" placeholder="Coupon code (try SAVE10)" id="couponInput">
+        <button class="pill-outline" onclick="applyCoupon()">Apply</button>
+      </div>
+      <p id="couponMsg" style="font-size:12.5px; color:var(--green);"></p>
+    </div>
+    <div class="glass" style="padding:24px; margin-top:20px;" id="checkoutSummary"></div>
+    <button class="pill-btn" style="width:100%; padding:14px; margin-top:16px;" onclick="placeOrder()">Place Order</button>
+  </section>
+</div>
+
+<!-- ORDER SUCCESS PAGE -->
+<div class="page" id="page-success">
+  <section style="max-width:600px; text-align:center;">
+    <div style="font-size:60px;">✅</div>
+    <h1 class="display">Order Placed!</h1>
+    <p id="orderNumberText" style="color:#5c6b59;"></p>
+    <div class="glass" style="padding:24px; text-align:left; margin-top:10px;" id="orderSummaryBox"></div>
+    <button class="pill-btn" style="margin-top:20px;" onclick="showPage('products')">Continue Shopping</button>
+  </section>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div>
+      <h3 class="display" style="font-size:19px; margin:0 0 8px;">Farm2Direct Home</h3>
+      <p style="opacity:.85;">Fresh from Farms. Direct to Your Home.</p>
+    </div>
+    <div><h5>Shop</h5><ul><li>All Products</li><li>Organic Dairy</li><li>Organic Fruits</li></ul></div>
+    <div><h5>Company</h5><ul><li>About Us</li><li>Contact</li><li>FAQs</li></ul></div>
+    <div><h5>Legal</h5><ul><li>Privacy Policy</li><li>Terms</li><li>Refund Policy</li></ul></div>
+  </div>
+  <div class="foot-bottom">© 2026 Farm2Direct Home. All rights reserved.</div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <strong>Your Cart</strong>
+    <button class="modal-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="row-between"><span>Subtotal</span><span id="drawerSubtotal">₹0</span></div>
+    <p style="font-size:11.5px; color:#8a978a; margin:4px 0 12px;">GST and delivery are calculated at checkout.</p>
+    <button class="pill-btn" style="width:100%; padding:12px;" onclick="goCheckout()">Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModalOverlay" onclick="if(event.target===this)closeProductModal()">
+  <div class="modal" id="productModal"></div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModalOverlay" onclick="if(event.target===this)closeLoginModal()">
+  <div class="modal small">
+    <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    <h2 class="display" style="text-align:center; margin-top:0;">Welcome Back</h2>
+    <input class="field-input" placeholder="Email" id="loginEmail">
+    <input class="field-input" type="password" placeholder="Password" id="loginPass">
+    <button class="pill-btn" style="width:100%;" onclick="mockLogin()">Login</button>
+    <p style="text-align:center; font-size:13px; margin-top:12px;">Demo mode — any email/password logs you in.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- DATA (mirrors backend seed_demo_data.py) ----------
+const CATEGORIES = [
+  {slug:"organic-dairy", name:"Organic Dairy", emoji:"🥛"},
+  {slug:"organic-fruits", name:"Organic Fruits", emoji:"🍎"},
+  {slug:"organic-vegetables", name:"Organic Vegetables", emoji:"🥦"},
+  {slug:"organic-grocery", name:"Organic Grocery", emoji:"🌾"},
+];
+
+const PRODUCTS = [
+  {id:1, cat:"organic-dairy", emoji:"🥛", name:"A2 Organic Cow Milk", price:90, disc:0, unit:"litre", qty:1, stock:120, farmer:"Ramesh Yadav", loc:"Nashik, Maharashtra", gst:0, featured:false, desc:"Pure A2 cow milk delivered fresh every morning, straight from grass-fed cows.", nutrition:"Per 100ml: Energy 60kcal, Protein 3.2g, Fat 3.5g, Carbs 4.7g.", storage:"Refrigerate at 4°C. Consume within 2 days of opening."},
+  {id:2, cat:"organic-dairy", emoji:"🧈", name:"Desi Cow Ghee", price:750, disc:10, unit:"kg", qty:1, stock:40, farmer:"Suresh Patil", loc:"Kolhapur, Maharashtra", gst:5, featured:true, desc:"Traditional bilona-method ghee made from cultured desi cow curd.", nutrition:"Per 100g: Energy 900kcal, Fat 99.5g.", storage:"Store in a cool, dry place away from sunlight."},
+  {id:3, cat:"organic-dairy", emoji:"🧀", name:"Fresh Paneer", price:320, disc:5, unit:"kg", qty:1, stock:25, farmer:"Anita Devi", loc:"Anand, Gujarat", gst:5, featured:true, desc:"Soft, fresh paneer made daily from organic milk.", nutrition:"Per 100g: Protein 18g, Fat 20g.", storage:"Refrigerate; use within 3 days."},
+  {id:4, cat:"organic-dairy", emoji:"🥣", name:"Organic Curd", price:60, disc:0, unit:"kg", qty:0.5, stock:80, farmer:"Ramesh Yadav", loc:"Nashik, Maharashtra", gst:5, featured:false, desc:"Thick, creamy curd set the traditional way.", nutrition:"Per 100g: Protein 3.5g, Calcium 120mg.", storage:"Keep refrigerated."},
+  {id:5, cat:"organic-dairy", emoji:"🐃", name:"Buffalo Milk", price:70, disc:0, unit:"litre", qty:1, stock:90, farmer:"Mahesh Rao", loc:"Warangal, Telangana", gst:0, featured:false, desc:"Rich, creamy buffalo milk, high in natural fat content.", nutrition:"Per 100ml: Energy 97kcal, Fat 6.9g.", storage:"Refrigerate immediately on delivery."},
+  {id:6, cat:"organic-dairy", emoji:"🍦", name:"Greek Yogurt", price:150, disc:0, unit:"pack", qty:1, stock:50, farmer:"Anita Devi", loc:"Anand, Gujarat", gst:5, featured:false, desc:"Strained, protein-rich Greek-style yogurt.", nutrition:"Per 100g: Protein 10g, Fat 4g.", storage:"Refrigerate; consume by date on pack."},
+  {id:7, cat:"organic-fruits", emoji:"🥭", name:"Alphonso Mangoes", price:480, disc:15, unit:"kg", qty:1, stock:60, farmer:"Vinod Kolhe", loc:"Ratnagiri, Maharashtra", gst:0, featured:true, desc:"The king of mangoes — naturally ripened, GI-tagged Alphonso.", nutrition:"Per 100g: Vitamin C 36mg, Fiber 1.6g.", storage:"Store at room temperature until ripe, then refrigerate."},
+  {id:8, cat:"organic-fruits", emoji:"🍌", name:"Fresh Bananas", price:60, disc:0, unit:"dozen", qty:1, stock:100, farmer:"Lakshmi Iyer", loc:"Coimbatore, Tamil Nadu", gst:0, featured:false, desc:"Naturally ripened bananas, rich in potassium.", nutrition:"Per 100g: Potassium 358mg, Fiber 2.6g.", storage:"Store at room temperature."},
+  {id:9, cat:"organic-vegetables", emoji:"🍅", name:"Organic Tomatoes", price:40, disc:0, unit:"kg", qty:1, stock:150, farmer:"Rajendra Singh", loc:"Nashik, Maharashtra", gst:0, featured:false, desc:"Vine-ripened tomatoes grown without synthetic pesticides.", nutrition:"Per 100g: Vitamin C 14mg, Lycopene-rich.", storage:"Store at room temperature; refrigerate to extend shelf life."},
+  {id:10, cat:"organic-vegetables", emoji:"🥬", name:"Baby Spinach", price:35, disc:0, unit:"kg", qty:0.5, stock:70, farmer:"Rajendra Singh", loc:"Nashik, Maharashtra", gst:0, featured:false, desc:"Tender baby spinach leaves, hand-picked and washed.", nutrition:"Per 100g: Iron 2.7mg, Vitamin K high.", storage:"Refrigerate in a perforated bag; use within 3 days."},
+  {id:11, cat:"organic-grocery", emoji:"🍚", name:"Organic Basmati Rice", price:180, disc:5, unit:"kg", qty:5, stock:45, farmer:"Harpreet Singh", loc:"Amritsar, Punjab", gst:5, featured:true, desc:"Aged, aromatic basmati rice grown organically in Punjab.", nutrition:"Per 100g: Carbs 78g, Protein 7g.", storage:"Store in an airtight container in a cool, dry place."},
+  {id:12, cat:"organic-grocery", emoji:"🫙", name:"Cold Pressed Groundnut Oil", price:320, disc:0, unit:"litre", qty:1, stock:35, farmer:"Manoj Deshmukh", loc:"Latur, Maharashtra", gst:5, featured:false, desc:"Wood-pressed groundnut oil, retaining natural nutrients and aroma.", nutrition:"Per 100ml: Fat 100g (mostly unsaturated).", storage:"Store away from direct sunlight."},
+];
+
+const catName = slug => CATEGORIES.find(c=>c.slug===slug)?.name || slug;
+const discPrice = p => p.disc ? Math.round(p.price*(1-p.disc/100)) : p.price;
+
+let cart = {}; // id -> qty
+let loggedIn = false;
+let userEmail = "";
+
+// ---------- RENDER: categories & products ----------
+function renderCategories(){
+  document.getElementById('catGrid').innerHTML = CATEGORIES.map(c=>{
+    const count = PRODUCTS.filter(p=>p.cat===c.slug).length;
+    return `<div class="cat-card glass" onclick="goProductsFiltered('${c.slug}')">
+      <div class="emoji">${c.emoji}</div>
+      <div style="font-weight:600;">${c.name}</div>
+      <div class="count">${count} products</div>
+    </div>`;
+  }).join('');
+
+  const sel = document.getElementById('catFilter');
+  sel.innerHTML = '<option value="">All Categories</option>' + CATEGORIES.map(c=>`<option value="${c.slug}">${c.name}</option>`).join('');
+}
+
+function productCardHTML(p){
+  const inStock = p.stock > 0;
+  return `<div class="prod-card glass" onclick="openProductModal(${p.id})">
+    <div class="prod-img">
+      ${p.disc>0?`<span class="badge off">${p.disc}% OFF</span>`:''}
+      <span class="badge org">🌿 Organic</span>
+      ${p.emoji}
+    </div>
+    <div class="prod-body">
+      <div class="prod-cat">${catName(p.cat)}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-price-row">
+        <span class="price">₹${discPrice(p)}</span>
+        ${p.disc>0?`<span class="strike">₹${p.price}</span>`:''}
+        <span class="unit">/ ${p.qty} ${p.unit}</span>
+      </div>
+      ${!inStock?'<span style="color:#c0453f;font-size:11px;">Out of stock</span>':''}
+      <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id},1)" ${!inStock?'disabled style="opacity:.5;"':''}>Add to Cart</button>
+    </div>
+  </div>`;
+}
+
+function renderFeatured(){
+  document.getElementById('featuredGrid').innerHTML = PRODUCTS.filter(p=>p.featured).map(productCardHTML).join('');
+}
+
+function renderProducts(){
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const cat = document.getElementById('catFilter')?.value || '';
+  const filtered = PRODUCTS.filter(p=>
+    (!cat || p.cat===cat) &&
+    (!search || p.name.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search))
+  );
+  const grid = document.getElementById('allProdGrid');
+  grid.innerHTML = filtered.length ? filtered.map(productCardHTML).join('') : '<p style="grid-column:1/-1;text-align:center;color:#888;">No products found.</p>';
+}
+
+function goProductsFiltered(slug){
+  showPage('products');
+  document.getElementById('catFilter').value = slug;
+  renderProducts();
+}
+
+// ---------- PAGE NAV ----------
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(id==='products') renderProducts();
+  if(id==='checkout') renderCheckoutSummary();
+}
+
+// ---------- CART ----------
+function addToCart(id, qty){
+  if(!loggedIn){ openLoginModal(); return; }
+  cart[id] = (cart[id]||0) + qty;
+  updateCartUI();
+  showToast('Added to cart!');
+}
+function setQty(id, qty){
+  if(qty<=0){ delete cart[id]; } else { cart[id]=qty; }
+  updateCartUI();
+}
+function cartLines(){
+  return Object.entries(cart).map(([id,qty])=>{
+    const p = PRODUCTS.find(pr=>pr.id==id);
+    return {p, qty, lineTotal: discPrice(p)*qty};
+  });
+}
+function cartSubtotal(){ return cartLines().reduce((s,l)=>s+l.lineTotal,0); }
+function cartCount(){ return Object.values(cart).reduce((s,q)=>s+q,0); }
+
+function updateCartUI(){
+  document.getElementById('cartCount').textContent = cartCount();
+  const lines = cartLines();
+  document.getElementById('drawerBody').innerHTML = lines.length
+    ? lines.map(l=>`
+      <div class="cart-item">
+        <div class="emoji-box">${l.p.emoji}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:13.5px;">${l.p.name}</div>
+          <div style="font-size:12px; color:#888;">₹${discPrice(l.p)} / ${l.p.unit}</div>
+          <div class="qty-ctrl">
+            <button onclick="setQty(${l.p.id}, ${l.qty-1})">-</button>
+            <span style="padding:0 8px;">${l.qty}</span>
+            <button onclick="setQty(${l.p.id}, ${l.qty+1})">+</button>
+          </div>
+        </div>
+        <strong style="color:var(--green);">₹${l.lineTotal}</strong>
+      </div>`).join('')
+    : '<p style="color:#888; text-align:center; margin-top:40px;">Your cart is empty.</p>';
+  document.getElementById('drawerSubtotal').textContent = '₹'+cartSubtotal();
+}
+function openDrawer(){ document.getElementById('cartDrawer').classList.add('open'); document.getElementById('drawerOverlay').classList.add('show'); }
+function closeDrawer(){ document.getElementById('cartDrawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('show'); }
+function goCheckout(){
+  if(cartCount()===0){ showToast('Your cart is empty.'); return; }
+  closeDrawer();
+  showPage('checkout');
+}
+
+// ---------- PRODUCT MODAL ----------
+function openProductModal(id){
+  const p = PRODUCTS.find(pr=>pr.id===id);
+  const related = PRODUCTS.filter(pr=>pr.cat===p.cat && pr.id!==p.id).slice(0,3);
+  document.getElementById('productModal').innerHTML = `
+    <button class="modal-close" onclick="closeProductModal()">✕</button>
+    <div class="pd-grid">
+      <div>
+        <div class="pd-img">${p.emoji}</div>
+      </div>
+      <div>
+        <div class="prod-cat">${catName(p.cat)}</div>
+        <h2 class="display" style="margin:2px 0 6px;">${p.name}</h2>
+        <span class="badge org" style="position:static; display:inline-block;">🌿 Certified Organic</span>
+        <div class="prod-price-row" style="margin-top:10px;">
+          <span class="price" style="font-size:22px;">₹${discPrice(p)}</span>
+          ${p.disc>0?`<span class="strike">₹${p.price}</span>`:''}
+          <span class="unit">/ ${p.qty} ${p.unit}</span>
+        </div>
+        <p style="font-size:14px; color:#556; margin-top:10px;">${p.desc}</p>
+        <div class="farmer-box">👨‍🌾 <strong>Farmer:</strong> ${p.farmer}<br>📍 ${p.loc}</div>
+        <p class="${p.stock>0?'stock-in':'stock-out'}">${p.stock>0?`In Stock (${p.stock} available)`:'Out of Stock'}</p>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="pill-btn" onclick="addToCart(${p.id},1); closeProductModal();" ${p.stock<=0?'disabled':''}>Add to Cart</button>
+          <button class="pill-outline" onclick="addToCart(${p.id},1); closeProductModal(); goCheckout();" ${p.stock<=0?'disabled':''}>Buy Now</button>
+        </div>
+        <div style="margin-top:16px; font-size:13px;">
+          <strong>Nutrition Information</strong><p style="color:#667; margin:4px 0 10px;">${p.nutrition}</p>
+          <strong>Storage Instructions</strong><p style="color:#667; margin:4px 0;">${p.storage}</p>
+        </div>
+      </div>
+    </div>
+    ${related.length ? `<h3 style="margin-top:30px;">Related Products</h3><div class="prod-grid">${related.map(productCardHTML).join('')}</div>` : ''}
+  `;
+  document.getElementById('productModalOverlay').classList.add('show');
+}
+function closeProductModal(){ document.getElementById('productModalOverlay').classList.remove('show'); }
+
+// ---------- LOGIN (mock) ----------
+function openLoginModal(){ document.getElementById('loginModalOverlay').classList.add('show'); }
+function closeLoginModal(){ document.getElementById('loginModalOverlay').classList.remove('show'); }
+function mockLogin(){
+  userEmail = document.getElementById('loginEmail').value || 'demo@user.com';
+  loggedIn = true;
+  closeLoginModal();
+  renderNavAuth();
+  showToast('Logged in as '+userEmail);
+}
+function renderNavAuth(){
+  document.getElementById('navAuth').innerHTML = loggedIn
+    ? `<span style="font-size:13px;">👤 ${userEmail.split('@')[0]}</span> <button class="pill-outline" style="padding:6px 14px; font-size:12px;" onclick="loggedIn=false; renderNavAuth();">Logout</button>`
+    : `<button class="pill-btn" style="padding:8px 18px; font-size:12.5px;" onclick="openLoginModal()">Login</button>`;
+}
+
+// ---------- CHECKOUT ----------
+let couponDiscount = 0;
+function applyCoupon(){
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const subtotal = cartSubtotal();
+  if(code==='SAVE10'){
+    couponDiscount = Math.min(Math.round(subtotal*0.10), 100);
+    document.getElementById('couponMsg').textContent = `Coupon applied! You saved ₹${couponDiscount}.`;
+  } else {
+    couponDiscount = 0;
+    document.getElementById('couponMsg').textContent = 'Invalid coupon code.';
+    document.getElementById('couponMsg').style.color = '#c0453f';
+    renderCheckoutSummary();
+    return;
+  }
+  document.getElementById('couponMsg').style.color = 'var(--green)';
+  renderCheckoutSummary();
+}
+function renderCheckoutSummary(){
+  const lines = cartLines();
+  const subtotal = cartSubtotal();
+  const gst = lines.reduce((s,l)=> s + (l.lineTotal * (l.p.gst/100)), 0);
+  const delivery = subtotal >= 499 ? 0 : 49;
+  const total = subtotal + gst + delivery - couponDiscount;
+  document.getElementById('checkoutSummary').innerHTML = `
+    <h3 style="margin-top:0;">Order Summary</h3>
+    ${lines.map(l=>`<div class="row-between"><span>${l.p.name} × ${l.qty}</span><span>₹${l.lineTotal}</span></div>`).join('')}
+    <hr style="border:none; border-top:1px solid #eee; margin:10px 0;">
+    <div class="row-between"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="row-between"><span>GST</span><span>₹${Math.round(gst)}</span></div>
+    <div class="row-between"><span>Delivery</span><span>${delivery===0?'FREE':'₹'+delivery}</span></div>
+    ${couponDiscount>0?`<div class="row-between" style="color:var(--green);"><span>Discount</span><span>-₹${couponDiscount}</span></div>`:''}
+    <div class="row-between" style="font-weight:700; font-size:16px; margin-top:8px;"><span>Total</span><span>₹${Math.round(total)}</span></div>
+  `;
+}
+function placeOrder(){
+  if(cartCount()===0){ showToast('Your cart is empty.'); return; }
+  const orderNumber = 'F2D' + Math.random().toString(36).slice(2,10).toUpperCase();
+  const lines = cartLines();
+  const subtotal = cartSubtotal();
+  const gst = lines.reduce((s,l)=> s + (l.lineTotal * (l.p.gst/100)), 0);
+  const delivery = subtotal >= 499 ? 0 : 49;
+  const total = subtotal + gst + delivery - couponDiscount;
+  const otp = Math.floor(100000+Math.random()*900000);
+
+  document.getElementById('orderNumberText').textContent = `Order #${orderNumber} — thank you for shopping with Farm2Direct Home.`;
+  document.getElementById('orderSummaryBox').innerHTML = `
+    ${lines.map(l=>`<div class="row-between"><span>${l.p.name} × ${l.qty}</span><span>₹${l.lineTotal}</span></div>`).join('')}
+    <hr style="border:none; border-top:1px solid #eee; margin:10px 0;">
+    <div class="row-between"><span>Subtotal</span><span>₹${subtotal}</span></div>
+    <div class="row-between"><span>GST</span><span>₹${Math.round(gst)}</span></div>
+    <div class="row-between"><span>Delivery</span><span>${delivery===0?'FREE':'₹'+delivery}</span></div>
+    ${couponDiscount>0?`<div class="row-between" style="color:var(--green);"><span>Discount</span><span>-₹${couponDiscount}</span></div>`:''}
+    <div class="row-between" style="font-weight:700; font-size:17px; margin-top:6px;"><span>Total</span><span>₹${Math.round(total)}</span></div>
+    <p style="font-size:12px; color:#888; margin-top:10px;">Payment: COD (sandbox) · Status: preparing</p>
+    <p style="font-size:12px; color:#888;">Delivery OTP (share with delivery agent): <strong>${otp}</strong></p>
+  `;
+  cart = {}; couponDiscount = 0;
+  updateCartUI();
+  showPage('success');
+}
+
+// ---------- AI AVATAR (real Web Speech API) ----------
+let speaking = false;
+function toggleSpeak(){
+  if(!('speechSynthesis' in window)){ showToast("Voice not supported in this browser."); return; }
+  if(speaking){ window.speechSynthesis.cancel(); onSpeakEnd(); return; }
+  const text = "Welcome to Farm2Direct Home. We deliver fresh organic dairy products directly from trusted farmers. Our mission is to provide healthy food, support farmers, and bring farm freshness directly to your home. Shop with confidence and enjoy premium organic products every day.";
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.98; utter.pitch = 1.05;
+  utter.onstart = ()=>{ speaking=true; document.getElementById('orb').classList.add('speaking'); document.getElementById('orbStatus').textContent='Speaking...'; document.getElementById('speakBtn').textContent='⏹ Stop'; };
+  utter.onend = onSpeakEnd;
+  utter.onerror = onSpeakEnd;
+  window.speechSynthesis.speak(utter);
+}
+function onSpeakEnd(){
+  speaking=false;
+  document.getElementById('orb').classList.remove('speaking');
+  document.getElementById('orbStatus').textContent='Tap below to hear our welcome message';
+  document.getElementById('speakBtn').textContent='🔊 Play Welcome Message';
+}
+
+// ---------- TOAST ----------
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ---------- INIT ----------
+renderCategories();
+renderFeatured();
+renderNavAuth();
+updateCartUI();
+</script>
+</body>
+</html>
